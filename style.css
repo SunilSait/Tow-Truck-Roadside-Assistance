@@ -1166,6 +1166,54 @@ p strong, p b { font-weight: 550; }
 }
 .area-pill:hover { border-color: var(--primary); color: #fff; background: var(--primary); transform: translateY(-3px); box-shadow: 0 6px 16px rgba(211,84,0,0.25); }
 
+/* ---- Coverage Areas Card ---- */
+.coverage-areas-card {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 52px 40px;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, #FFF6ED 0%, #FDECE0 100%);
+    border: 1px solid rgba(211,84,0,0.16);
+    box-shadow: var(--shadow-md);
+    transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+.dark .coverage-areas-card {
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+    border-color: rgba(230,126,34,0.28);
+    box-shadow: var(--shadow-lg);
+}
+.coverage-areas-card .section-label {
+    background: rgba(255,255,255,0.88);
+    border: 1px solid rgba(211,84,0,0.22);
+}
+.dark .coverage-areas-card .section-label {
+    background: rgba(211,84,0,0.22);
+    border-color: rgba(230,126,34,0.38);
+}
+.coverage-areas-card .area-pill {
+    border-color: rgba(211,84,0,0.16);
+    box-shadow: var(--shadow-sm);
+}
+.dark .coverage-areas-card .area-pill {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.14);
+    color: #e2e8f0;
+    box-shadow: none;
+}
+.coverage-areas-card .area-pill:hover,
+.dark .coverage-areas-card .area-pill:hover {
+    border-color: var(--primary);
+    color: #fff;
+    background: var(--primary);
+    box-shadow: 0 6px 16px rgba(211,84,0,0.25);
+}
+@media (max-width: 768px) {
+    .coverage-areas-card { padding: 40px 24px; }
+}
+@media (max-width: 480px) {
+    .coverage-areas-card { padding: 32px 18px; }
+}
+
 /* ---- Contact Info Cards ---- */
 .contact-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .contact-card {
@@ -2418,6 +2466,9 @@ body[data-page="signup"] .auth-card .btn { padding: 12px 20px; margin-bottom: 16
     display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem;
     font-weight: 500; padding: 4px 10px; border-radius: var(--radius-full);
 }
+.dash-rating {
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+}
 .dash-status-dot { width: 7px; height: 7px; border-radius: 50%; }
 .dash-status.active { background: rgba(34,197,94,0.1); color: var(--success); }
 .dash-status.active .dash-status-dot { background: var(--success); }
@@ -2438,7 +2489,7 @@ body[data-page="signup"] .auth-card .btn { padding: 12px 20px; margin-bottom: 16
 }
 .dash-custom-input:focus { border-color: var(--primary); }
 .dash-custom-select {
-    width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    width: 100%; padding: 10px 36px 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
     background: var(--bg); color: var(--text); font-size: 0.88rem; font-family: var(--font);
     outline: none; box-sizing: border-box; cursor: pointer; appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234a5568' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
@@ -2447,7 +2498,9 @@ body[data-page="signup"] .auth-card .btn { padding: 12px 20px; margin-bottom: 16
 .dark .dash-custom-select {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
-[dir="rtl"] .dash-custom-select { background-position: left 12px center; }
+[dir="rtl"] .dash-custom-select { background-position: left 12px center; padding: 10px 14px 10px 36px; }
+.dash-custom-select--sm { width: auto; padding: 6px 34px 6px 12px; font-size: 0.82rem; }
+[dir="rtl"] .dash-custom-select--sm { padding: 6px 12px 6px 34px; }
 
 .dash-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 
@@ -2511,18 +2564,21 @@ body[data-page="signup"] .auth-card .btn { padding: 12px 20px; margin-bottom: 16
 
 .dash-timeline-track { position: relative; padding-left: 24px; }
 [dir="rtl"] .dash-timeline-track { padding-left: 0; padding-right: 24px; }
-.dash-timeline-track::before {
-    content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px;
-    background: var(--border);
-}
-[dir="rtl"] .dash-timeline-track::before { left: auto; right: 7px; }
 .dash-timeline-step { position: relative; padding-bottom: 20px; }
 .dash-timeline-step:last-child { padding-bottom: 0; }
+.dash-timeline-step:not(:last-child)::before {
+    content: ''; position: absolute; left: -13px; top: 9px; bottom: -9px; width: 2px;
+    transform: translateX(-50%); background: var(--border); z-index: 0;
+}
+[dir="rtl"] .dash-timeline-step:not(:last-child)::before {
+    left: auto; right: -13px; transform: translateX(50%);
+}
 .dash-timeline-dot {
-    position: absolute; left: -20px; top: 2px; width: 14px; height: 14px;
+    position: absolute; left: -13px; top: 2px; width: 14px; height: 14px; z-index: 1;
+    transform: translateX(-50%);
     border-radius: 50%; border: 2px solid var(--border); background: var(--bg-card);
 }
-[dir="rtl"] .dash-timeline-dot { left: auto; right: -20px; }
+[dir="rtl"] .dash-timeline-dot { left: auto; right: -13px; transform: translateX(50%); }
 .dash-timeline-step.done .dash-timeline-dot { background: var(--primary); border-color: var(--primary); }
 .dash-timeline-step.active .dash-timeline-dot { background: var(--warning); border-color: var(--warning); box-shadow: 0 0 0 4px rgba(245,158,11,0.2); }
 .dash-timeline-step h4 { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
@@ -2638,6 +2694,9 @@ body[data-page="signup"] .auth-card .btn { padding: 12px 20px; margin-bottom: 16
         content: attr(data-label); font-size: 0.7rem; font-weight: 600;
         text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted);
         text-align: left; flex-shrink: 0;
+    }
+    .dash-table-custom td:empty::after {
+        content: '—'; color: var(--text-muted);
     }
     [dir="rtl"] .dash-table-custom td::before { text-align: right; }
 }
@@ -3786,4 +3845,33 @@ body[data-page="signup"] .auth-card .btn { padding: 12px 20px; margin-bottom: 16
     .fleet-showcase-card, .fleet-showcase-media::before, .fleet-showcase-img, .fleet-showcase-body,
     .dash-ops-card, .dash-ops-card::before, .dash-ops-card::after, .dash-ops-icon, .dash-metric-card, .dash-metric-icon, .dash-welcome, .dash-welcome::after,
     .fleet-showcase-bar::after, .page-banner-bg, .hero-slide-bg, .hero-slide, .dash-dispatch-photo-wrap img, .vehicle-card-img, .dispatch-stage-img, .safety-stage-img, .convoy-track-img, .split-cta-img, .cta-banner-img { transition: none !important; }
+}
+
+/* ---- RTL English Bidi Isolation for Dynamic Targets ---- */
+[dir="rtl"] .counter,
+[dir="rtl"] #estMilesLabel,
+[dir="rtl"] #estStageMiles,
+[dir="rtl"] #estTotalPrice,
+[dir="rtl"] #estEtaLabel,
+[dir="rtl"] #estUnitLabel,
+[dir="rtl"] #safetyStageStatus,
+[dir="rtl"] #radarUnit,
+[dir="rtl"] #radarEta,
+[dir="rtl"] #radarSpeed,
+[dir="rtl"] #convoyRoute,
+[dir="rtl"] #convoyUnits,
+[dir="rtl"] #convoyEta,
+[dir="rtl"] #coverageZipResult span,
+[dir="rtl"] #svcMatchEta,
+[dir="rtl"] #svcMatchChecklist span,
+[dir="rtl"] .dash-header-title,
+[dir="rtl"] #pageTitle {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+[dir="rtl"] #svcMatchTitle,
+[dir="rtl"] #svcMatchDesc {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: right;
 }

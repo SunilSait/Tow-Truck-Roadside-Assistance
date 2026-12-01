@@ -390,6 +390,7 @@ function toggleRTL() {
     const isRTL = html.getAttribute('dir') === 'rtl';
     html.setAttribute('dir', isRTL ? 'ltr' : 'rtl');
     try { localStorage.setItem('rf-rtl', isRTL ? '0' : '1'); } catch (e) {}
+    if (!isRTL) protectEnglishBidi();
     updateRTLIndicators();
 }
 
@@ -398,6 +399,108 @@ function initRTL() {
         document.documentElement.setAttribute('dir', 'rtl');
     }
     updateRTLIndicators();
+}
+
+const RTL_SKIP_TAGS = new Set([
+    'SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION',
+    'CODE', 'PRE', 'BDI', 'IFRAME', 'CANVAS', 'VIDEO', 'AUDIO', 'IMG'
+]);
+const RTL_PHRASING_TAGS = new Set([
+    'A', 'ABBR', 'B', 'BR', 'CITE', 'EM', 'MARK', 'Q', 'S', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'TIME', 'U'
+]);
+const RTL_DYNAMIC_IDS = new Set([
+    'estMilesLabel', 'estStageMiles', 'estTotalPrice', 'estEtaLabel', 'estUnitLabel',
+    'safetyStageStatus', 'radarUnit', 'radarEta', 'radarSpeed',
+    'convoyRoute', 'convoyUnits', 'convoyEta', 'coverageZipResult',
+    'svcMatchBadge', 'svcMatchEta', 'svcMatchTitle', 'svcMatchDesc', 'svcMatchChecklist',
+    'pageTitle', 'cdDays', 'cdHours', 'cdMins', 'cdSecs'
+]);
+
+function isRTLProtectedSkip(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return true;
+    if (RTL_SKIP_TAGS.has(el.tagName)) return true;
+    if (el.hasAttribute('dir') || el.hasAttribute('aria-hidden')) return true;
+    if (el.tagName === 'I' && !el.textContent.trim()) return true;
+    if (el.classList.contains('counter') || el.hasAttribute('data-target') || el.hasAttribute('data-count')) return true;
+    if (el.classList.contains('dir-indicator') || el.classList.contains('dir-label')) return true;
+    if (el.id && RTL_DYNAMIC_IDS.has(el.id)) return true;
+    return false;
+}
+
+function isPurePhrasingNode(node) {
+    if (node.nodeType === Node.TEXT_NODE) return true;
+    if (node.nodeType !== Node.ELEMENT_NODE) return false;
+    if (!RTL_PHRASING_TAGS.has(node.tagName)) return false;
+    if (isRTLProtectedSkip(node) || node.classList.contains('btn')) return false;
+    if (node.querySelector('i, svg, input, button, select, textarea, img, [dir]')) return false;
+    return node.tagName === 'BR' || node.textContent.trim().length > 0;
+}
+
+function flushPhrasingRun(parent, run) {
+    if (!run.length) return;
+    const hasText = run.some(n => n.nodeType === Node.TEXT_NODE ? n.nodeValue.trim().length > 0 : n.textContent.trim().length > 0);
+    if (!hasText) return;
+
+    const first = run[0];
+    let leadingSpace = '';
+    if (first.nodeType === Node.TEXT_NODE) {
+        const m = first.nodeValue.match(/^(\s+)/);
+        if (m) {
+            leadingSpace = m[1];
+            first.nodeValue = first.nodeValue.slice(leadingSpace.length);
+        }
+    }
+
+    const last = run[run.length - 1];
+    let trailingSpace = '';
+    if (last.nodeType === Node.TEXT_NODE) {
+        const m = last.nodeValue.match(/(\s+)$/);
+        if (m) {
+            trailingSpace = m[1];
+            last.nodeValue = last.nodeValue.slice(0, last.nodeValue.length - trailingSpace.length);
+        }
+    }
+
+    const anchor = run[0];
+    if (leadingSpace) parent.insertBefore(document.createTextNode(leadingSpace), anchor);
+    const bdi = document.createElement('bdi');
+    bdi.setAttribute('dir', 'ltr');
+    parent.insertBefore(bdi, anchor);
+    run.forEach(n => {
+        if (n.nodeType === Node.TEXT_NODE && n.nodeValue.length === 0) n.remove();
+        else bdi.appendChild(n);
+    });
+    if (trailingSpace) parent.insertBefore(document.createTextNode(trailingSpace), bdi.nextSibling);
+}
+
+function wrapRTLTextNodeTree(el) {
+    if (isRTLProtectedSkip(el)) return;
+    const children = Array.from(el.childNodes);
+    const hasDirectText = children.some(n => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim().length > 0);
+
+    if (!hasDirectText) {
+        Array.from(el.children).forEach(wrapRTLTextNodeTree);
+        return;
+    }
+
+    let run = [];
+    children.forEach(node => {
+        if (isPurePhrasingNode(node)) {
+            run.push(node);
+        } else {
+            flushPhrasingRun(el, run);
+            run = [];
+            if (node.nodeType === Node.ELEMENT_NODE) wrapRTLTextNodeTree(node);
+        }
+    });
+    flushPhrasingRun(el, run);
+}
+
+function protectEnglishBidi() {
+    const html = document.documentElement;
+    if (!document.body || html.dataset.rtlBidiReady === '1') return;
+    html.dataset.rtlBidiReady = '1';
+    wrapRTLTextNodeTree(document.body);
 }
 
 /* ---- SCROLL PARALLAX EFFECTS ---- */
@@ -1408,7 +1511,10 @@ function initServiceMatcher() {
                 badgeEl.replaceChildren();
                 const icon = document.createElement('i');
                 icon.className = 'fa-solid ' + data.icon;
-                badgeEl.append(icon, document.createTextNode(' ' + data.badge));
+                const bdi = document.createElement('bdi');
+                bdi.setAttribute('dir', 'ltr');
+                bdi.textContent = data.badge;
+                badgeEl.append(icon, document.createTextNode(' '), bdi);
             }
             if (etaEl) etaEl.textContent = data.eta;
             if (titleEl) titleEl.textContent = data.title;
@@ -1476,4 +1582,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initServiceMatcher();
 
     if (page === 'coming-soon.html') initCountdown();
+    if (document.documentElement.getAttribute('dir') === 'rtl') protectEnglishBidi();
 });
