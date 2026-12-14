@@ -889,6 +889,12 @@ p strong, p b { font-weight: 550; }
 .why-choose-text h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 3px; color: var(--text); }
 .why-choose-text p { font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.55; }
 
+@media (max-width: 1180px) and (min-width: 1016px) {
+    .split-inline-stats--five { gap: 20px 16px; }
+}
+@media (max-width: 1015px) and (min-width: 769px) {
+    .split-inline-stats--five { display: grid; grid-template-columns: repeat(3, max-content); gap: 20px 28px; }
+}
 @media (max-width: 768px) {
     .split-section,
     .hero .split-section { grid-template-columns: 1fr; gap: 32px; text-align: center; }
@@ -1962,8 +1968,11 @@ body[data-page="signup"] .auth-card .btn { padding: 12px 20px; margin-bottom: 16
 }
 
 .password-wrapper { position: relative; }
-.password-wrapper .form-input { padding-right: 44px; }
-[dir="rtl"] .password-wrapper .form-input { padding-right: 14px; padding-left: 44px; }
+.password-wrapper .form-input,
+.password-wrapper .dash-custom-input { padding-right: 44px; }
+[dir="rtl"] .password-wrapper input { direction: ltr; text-align: right; }
+[dir="rtl"] .password-wrapper .form-input,
+[dir="rtl"] .password-wrapper .dash-custom-input { padding-right: 14px; padding-left: 44px; }
 .password-toggle {
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     background: none; border: none; cursor: pointer; color: var(--text-muted);

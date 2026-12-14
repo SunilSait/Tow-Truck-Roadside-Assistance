@@ -584,31 +584,30 @@ function initFAQ() {
 }
 
 /* ---- PASSWORD TOGGLE ---- */
-function togglePasswordVisibility(inputId, btnEl) {
-    const input = document.getElementById(inputId);
+function applyPasswordToggleState(input, btnEl) {
     if (!input) return;
     const isPassword = input.type === 'password';
     input.type = isPassword ? 'text' : 'password';
-    const pwIcon = btnEl ? btnEl.querySelector('.pw-icon') : null;
-    if (pwIcon) {
-        const iTag = pwIcon.querySelector('i');
-        if (iTag) iTag.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
-        else pwIcon.innerHTML = isPassword ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
-        return;
-    }
-    const icon = btnEl ? btnEl.querySelector('i') : null;
-    if (icon) icon.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+    if (!btnEl) return;
+    btnEl.setAttribute('aria-pressed', String(isPassword));
+    const pwIcon = btnEl.querySelector('.pw-icon');
+    const icon = (pwIcon && pwIcon.tagName !== 'I' ? pwIcon.querySelector('i') : null) || pwIcon || btnEl.querySelector('i');
+    if (!icon) return;
+    const stylePrefix = icon.classList.contains('fa-regular') ? 'fa-regular' : 'fas';
+    const hasPwClass = icon.classList.contains('pw-icon');
+    icon.className = `${stylePrefix} ${isPassword ? 'fa-eye-slash' : 'fa-eye'}${hasPwClass ? ' pw-icon' : ''}`;
+}
+
+function togglePasswordVisibility(inputId, btnEl) {
+    applyPasswordToggleState(document.getElementById(inputId), btnEl);
 }
 
 function initPasswordToggle() {
     document.querySelectorAll('.password-toggle').forEach(btn => {
+        if (btn.hasAttribute('onclick')) return;
         btn.addEventListener('click', () => {
             const input = btn.closest('.password-wrap, .password-wrapper')?.querySelector('input') || btn.previousElementSibling;
-            if (!input) return;
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            const icon = btn.querySelector('i');
-            if (icon) icon.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+            applyPasswordToggleState(input, btn);
         });
     });
 }
